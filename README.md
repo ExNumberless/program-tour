@@ -18,7 +18,7 @@ It plays two kinds of tours:
 
 Open a repo that has a tour, such as [untitled-farming-game](https://github.com/ExNumberless/untitled-farming-game) or [this one](https://github.com/ExNumberless/program-tour), and click the Program Tour icon. If the repo has several tours, choose one from the menu at the top. Chrome may have put the icon in the Extensions (puzzle piece) menu.
 
-![A tour from the .tours folder of Azure-Samples/serverless-chat-langchainjs, with the code for the current step highlighted](docs/repo-tour.png)
+![A step from this repo's own tour, with the code it explains highlighted](docs/repo-tour.png)
 
 ## Add a tour
 
