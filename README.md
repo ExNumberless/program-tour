@@ -7,7 +7,7 @@ It plays two kinds of tours:
 - Tours that come with the extension, which Claude Code writes.
 - Tours in a public repo's own `.tours` folder, made with [CodeTour](https://github.com/microsoft/codetour) for VS Code.
 
-![The side panel explains how the game finds the tile under the mouse, and GitHub highlights that function](store/screenshot-2.png)
+![The first five steps of a tour of untitled-farming-game. GitHub shows the code for each step as the reader clicks Next](docs/demo.gif)
 
 ## Install
 
