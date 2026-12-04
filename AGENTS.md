@@ -2,7 +2,7 @@
 
 This file provides guidance to coding agents, including Claude Code (claude.ai/code), when working with code in this repository.
 
-Program Tour is a Chrome extension that gives guided tours of GitHub repositories. It plays them in Chrome's side panel. Some tours come with the extension and are written by an agent. Others are in a repo's own `.tours` folder.
+Program Tour is a Chrome extension that gives guided tours of GitHub repositories. It plays them in Chrome's side panel. Most tours are in a repo's own `.tours` folder. Others come with the extension, for repos that don't have their own.
 
 ## Working with the user
 
@@ -16,8 +16,9 @@ Make changes through pull requests instead of committing directly to `main`. Exp
   - `background.js` opens the side panel, and `panel.js` runs the tour.
   - `tours.js` finds a repo's tours, and `markdown.js` shows the text of a step.
   - `location.js` turns a tour step into a GitHub link. The tour checker uses it too.
-  - `tours/<owner>/<repo>/`: the tours that come with the extension, one per repo, with their images. The folder names are lowercase.
+  - `tours/<owner>/<repo>/`: the tours that come with the extension, one per repo, with their images. The folder names are lowercase. There aren't any yet.
   - `vendor/marked/`: the Markdown library, copied unchanged from npm. Don't edit it.
+- `.tours/`: a tour of this repo. When you edit it, check that every step still points at the right lines.
 - `.claude/skills/write-tour/`: how to write a tour, and the file format.
 - `scripts/check-tour.mjs`: checks a tour against a clone of its repo.
 - `store/`: text and images for the Chrome Web Store.

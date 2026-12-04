@@ -1,0 +1,242 @@
+{
+  "title": "How Program Tour works",
+  "steps": [
+    {
+      "chapter": "Overview",
+      "title": "A tour of the tour",
+      "description": "Program Tour is a Chrome extension that explains a repo in a side panel while GitHub shows the code.\n\n![Program Tour explaining part of a farming game](store/screenshot-2.png)\n\nThis tour follows what happens when you click its icon: the panel opens, finds the repo's tours, and shows you each step."
+    },
+    {
+      "title": "Plain web files",
+      "directory": "extension",
+      "description": "This folder is the whole extension. The panel is a small web page, written in plain JavaScript with no build step, so Chrome runs these files as they are."
+    },
+    {
+      "chapter": "Opening the panel",
+      "title": "What Chrome reads first",
+      "file": "extension/manifest.json",
+      "line": 9,
+      "selection": {
+        "start": {
+          "line": 7,
+          "character": 1
+        },
+        "end": {
+          "line": 9,
+          "character": 1
+        }
+      },
+      "description": "The manifest tells Chrome what the extension needs and which script to run.\n\nThe `activeTab` permission only lets it see a tab's address after you click the icon there. It can't watch what you browse."
+    },
+    {
+      "title": "Clicking the icon",
+      "file": "extension/background.js",
+      "line": 9,
+      "selection": {
+        "start": {
+          "line": 2,
+          "character": 1
+        },
+        "end": {
+          "line": 9,
+          "character": 1
+        }
+      },
+      "description": "This runs when you click the icon. It works out the repo from the tab's address, then opens a panel that belongs to that tab.\n\nThe panel is a separate page, so the tab and repo are passed to it in its address.",
+      "related": [
+        {
+          "title": "Where the panel reads them",
+          "file": "extension/panel.js",
+          "line": 8,
+          "selection": {
+            "start": {
+              "line": 6,
+              "character": 1
+            },
+            "end": {
+              "line": 8,
+              "character": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "chapter": "Finding tours",
+      "title": "Two places to look",
+      "file": "extension/tours.js",
+      "line": 12,
+      "selection": {
+        "start": {
+          "line": 3,
+          "character": 1
+        },
+        "end": {
+          "line": 12,
+          "character": 1
+        }
+      },
+      "description": "Tours can be in the repo's own `.tours` folder, or come with the extension for repos that don't have one.\n\nThe tour you're reading is in this repo's `.tours` folder.",
+      "related": [
+        {
+          "title": "Where the panel asks for tours",
+          "file": "extension/panel.js",
+          "line": 100,
+          "selection": {
+            "start": {
+              "line": 89,
+              "character": 1
+            },
+            "end": {
+              "line": 100,
+              "character": 1
+            }
+          }
+        },
+        {
+          "title": "The tour you're reading",
+          "file": ".tours/main.tour"
+        }
+      ]
+    },
+    {
+      "title": "Asking GitHub",
+      "file": "extension/tours.js",
+      "line": 35,
+      "selection": {
+        "start": {
+          "line": 20,
+          "character": 1
+        },
+        "end": {
+          "line": 35,
+          "character": 1
+        }
+      },
+      "description": "GitHub lists everything in the `.tours` folder in one request, and then each tour is downloaded. Most repos don't have the folder, so a 404 just means there are no tours.\n\nTours use the format of [CodeTour](https://github.com/microsoft/codetour), a VS Code extension, so tours people have already written work here too."
+    },
+    {
+      "title": "Choosing the right version",
+      "file": "extension/tours.js",
+      "line": 46,
+      "selection": {
+        "start": {
+          "line": 37,
+          "character": 1
+        },
+        "end": {
+          "line": 46,
+          "character": 1
+        }
+      },
+      "description": "A step points at line numbers, which go wrong as the code changes. So a tour always shows one commit: the one it names, or else the one where the tour was last edited.\n\nThis tour doesn't name one, so this function chose the version of the code you're looking at."
+    },
+    {
+      "chapter": "Showing a step",
+      "title": "Clicking Next",
+      "file": "extension/panel.js",
+      "line": 56,
+      "selection": {
+        "start": {
+          "line": 27,
+          "character": 1
+        },
+        "end": {
+          "line": 56,
+          "character": 1
+        }
+      },
+      "description": "The Next button calls `showStep`, which fills in the panel, remembers your place, and shows the step's code on GitHub.",
+      "related": [
+        {
+          "title": "The Next button",
+          "file": "extension/panel.js",
+          "line": 108
+        }
+      ]
+    },
+    {
+      "title": "GitHub does the highlighting",
+      "file": "extension/location.js",
+      "line": 24,
+      "selection": {
+        "start": {
+          "line": 17,
+          "character": 1
+        },
+        "end": {
+          "line": 24,
+          "character": 1
+        }
+      },
+      "description": "The extension never changes GitHub's pages. It builds a link to the right lines and opens it in your tab, and GitHub highlights them.\n\nThat way, changes to GitHub's layout don't break the tour.",
+      "related": [
+        {
+          "title": "Opening the link in your tab",
+          "file": "extension/panel.js",
+          "line": 15,
+          "selection": {
+            "start": {
+              "line": 13,
+              "character": 1
+            },
+            "end": {
+              "line": 15,
+              "character": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "title": "Text from strangers",
+      "file": "extension/markdown.js",
+      "line": 7,
+      "selection": {
+        "start": {
+          "line": 3,
+          "character": 1
+        },
+        "end": {
+          "line": 7,
+          "character": 1
+        }
+      },
+      "description": "Anyone can put a tour in a repo, so its text can't be trusted. Chrome's `setHTML` removes scripts, and this list also removes forms and anything that could restyle the panel.\n\nAs a second layer, the manifest only lets the panel contact GitHub.",
+      "related": [
+        {
+          "title": "Where the text is added to the panel",
+          "file": "extension/markdown.js",
+          "line": 24
+        },
+        {
+          "title": "The limits in the manifest",
+          "file": "extension/manifest.json",
+          "line": 18,
+          "selection": {
+            "start": {
+              "line": 16,
+              "character": 1
+            },
+            "end": {
+              "line": 18,
+              "character": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "chapter": "Writing tours",
+      "title": "How tours get written",
+      "file": ".claude/skills/write-tour/SKILL.md",
+      "description": "Claude Code writes tours by following these instructions. To get one, open Claude Code in a copy of this repo and type `/write-tour` with a link to the repo you want to explore.",
+      "related": [
+        {
+          "title": "The script that checks a tour's line numbers",
+          "file": "scripts/check-tour.mjs"
+        }
+      ]
+    }
+  ]
+}

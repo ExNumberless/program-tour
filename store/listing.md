@@ -23,7 +23,7 @@ Upload it in the [developer dashboard](https://chrome.google.com/webstore/devcon
 >
 > Program Tour walks you through a project in a sensible order: what it does, how it starts, and how its main features work. Explanations and screenshots appear in the side panel while GitHub shows the code for each step.
 >
-> It plays tours from the .tours folder of any public repository, including tours made with CodeTour for VS Code. It also comes with a tour of a small farming game, so you can try it out: github.com/ExNumberless/untitled-farming-game
+> It plays tours from the .tours folder of any public repository, including tours made with CodeTour for VS Code. To try it out, open this farming game's repository and click the Program Tour icon: github.com/ExNumberless/untitled-farming-game
 
 ## Privacy practices
 

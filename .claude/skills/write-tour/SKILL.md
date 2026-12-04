@@ -9,9 +9,14 @@ Write a tour that helps a programmer who has never seen the repo understand how 
 
 1. Get a local clone of the repo. Use the latest commit that is on GitHub, because the tour links to it.
 2. Read the code until you can explain how the program starts and how its main features work.
-3. Choose the route, then write the tour to `extension/tours/<owner>/<repo>/main.tour`, with the owner and repo in lowercase.
-4. If the program has a GUI, add screenshots. Run the app and take them yourself, or use ones already in the repo. Put them in `images/` next to the tour, and don't link to images on other sites.
+3. Choose the route, then write the tour. See [Where to save it](#where-to-save-it).
+4. If the program has a GUI, add screenshots. Run the app and take them yourself. Put them in `images/` next to the tour, or use ones the repo already has. Don't link to images on other sites.
 5. Run `node scripts/check-tour.mjs <tour> <clone>`. Fix every problem, and check that the printed lines are the ones each step describes.
+
+## Where to save it
+
+- **If the user can change the repo:** save it in the repo as `.tours/main.tour`. Leave out `ref`, because the extension shows the commit where the tour was last edited. Image paths start at the top of the repo, such as `.tours/images/window.png`. Commit the tour along with or after the code it describes.
+- **Otherwise:** save it in this project as `extension/tours/<owner>/<repo>/main.tour`, with the owner and repo in lowercase. Set `ref` to the full hash of the commit it describes. Image paths start at the tour's folder, such as `images/window.png`.
 
 ## Choosing the route
 
@@ -32,7 +37,6 @@ Tours use the [CodeTour](https://github.com/microsoft/codetour) format, with `ch
 ```json
 {
   "title": "How the app works",
-  "ref": "the full commit hash",
   "steps": [
     {
       "chapter": "Startup",
@@ -40,7 +44,7 @@ Tours use the [CodeTour](https://github.com/microsoft/codetour) format, with `ch
       "file": "src/main.py",
       "line": 24,
       "selection": { "start": { "line": 10, "character": 1 }, "end": { "line": 24, "character": 1 } },
-      "description": "Markdown text.\n\n![A caption](images/window.png)",
+      "description": "Markdown text.\n\n![A caption](.tours/images/window.png)",
       "related": [{ "title": "The settings it loads", "file": "config.json", "line": 3 }]
     }
   ]
