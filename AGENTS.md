@@ -2,7 +2,7 @@
 
 This file provides guidance to coding agents, including Claude Code (claude.ai/code), when working with code in this repository.
 
-Program Tour is a Chrome extension that gives guided tours of GitHub repositories. An agent writes the tours, and the extension plays them in Chrome's side panel.
+Program Tour is a Chrome extension that gives guided tours of GitHub repositories. It plays them in Chrome's side panel. Some tours come with the extension and are written by an agent. Others are in a repo's own `.tours` folder.
 
 ## Working with the user
 
@@ -14,8 +14,10 @@ Make changes through pull requests instead of committing directly to `main`. Exp
 
 - `extension/`: the extension, in plain JavaScript with no build step.
   - `background.js` opens the side panel, and `panel.js` runs the tour.
+  - `tours.js` finds a repo's tours, and `markdown.js` shows the text of a step.
   - `location.js` turns a tour step into a GitHub link. The tour checker uses it too.
-  - `tours/<owner>/<repo>/`: one tour per repo, with its images. The folder names are lowercase.
+  - `tours/<owner>/<repo>/`: the tours that come with the extension, one per repo, with their images. The folder names are lowercase.
+  - `vendor/marked/`: the Markdown library, copied unchanged from npm. Don't edit it.
 - `.claude/skills/write-tour/`: how to write a tour, and the file format.
 - `scripts/check-tour.mjs`: checks a tour against a clone of its repo.
 - `store/`: text and images for the Chrome Web Store.
@@ -24,6 +26,8 @@ Make changes through pull requests instead of committing directly to `main`. Exp
 
 - The extension never changes GitHub's pages. It opens links to specific lines and lets GitHub highlight them, so changes to GitHub's layout don't break it.
 - Tours use the CodeTour format with a few added fields, so they're still valid CodeTour files.
+- Anyone can write a tour in a `.tours` folder, so treat tours as untrusted. `markdown.js` sanitizes their HTML, and the content security policy in `manifest.json` limits which sites the extension can contact.
+- Code changes after a tour is written, so a tour always shows one commit: the one it names, or else the one where the tour was last edited.
 - Keep permissions to a minimum. If the extension starts reading, storing or sending anything new, update `PRIVACY.md` and `store/listing.md`.
 
 ## Testing

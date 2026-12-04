@@ -2,9 +2,12 @@
 
 A Chrome extension that gives guided tours of GitHub repositories. The tour runs in Chrome's side panel, and each step shows the code it's about on GitHub.
 
-Claude Code writes the tours, and the extension plays them.
+It plays two kinds of tours:
 
-![The side panel explains how the game finds the tile under the mouse, and GitHub highlights that function](store/screenshot-2.png)
+- Tours that come with the extension, which Claude Code writes.
+- Tours in a public repo's own `.tours` folder, made with [CodeTour](https://github.com/microsoft/codetour) for VS Code.
+
+![The first five steps of a tour of untitled-farming-game. GitHub shows the code for each step as the reader clicks Next](docs/demo.gif)
 
 ## Install
 
@@ -13,7 +16,9 @@ Claude Code writes the tours, and the extension plays them.
 
 ## Take a tour
 
-Open a repo that has a tour, such as [untitled-farming-game](https://github.com/ExNumberless/untitled-farming-game), and click the Program Tour icon. Chrome may have put it in the Extensions (puzzle piece) menu.
+Open a repo that has a tour, such as [untitled-farming-game](https://github.com/ExNumberless/untitled-farming-game), and click the Program Tour icon. If the repo has several tours, choose one from the menu at the top. Chrome may have put the icon in the Extensions (puzzle piece) menu.
+
+![A tour from the .tours folder of Azure-Samples/serverless-chat-langchainjs, with the code for the current step highlighted](docs/repo-tour.png)
 
 ## Add a tour
 
@@ -26,3 +31,5 @@ Tours are saved in `extension/tours/<owner>/<repo>/`. You don't need to reload t
 ## License and credit
 
 You can use, change and share this code under the [Apache License 2.0](LICENSE). If you share it or something built from it, you must keep the copyright notices and include the credit in [NOTICE](NOTICE).
+
+The extension includes [marked](https://github.com/markedjs/marked), which has [its own license](extension/vendor/marked/LICENSE).
