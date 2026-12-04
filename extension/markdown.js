@@ -1,86 +1,37 @@
-// Renders the Markdown that tours use: paragraphs, lists, code blocks, bold, italics, code, links
-// and images. It creates elements directly, so HTML in a tour is shown as text and never runs.
+import { marked } from './vendor/marked/marked.esm.js';
 
-const INLINE = new RegExp([
-  '`(?<code>[^`]+)`',
-  '!\\[(?<caption>[^\\]]*)\\]\\((?<image>[^)\\s]+)\\)',
-  '\\[(?<text>[^\\]]+)\\]\\((?<link>https?://[^)\\s]+)\\)',
-  '\\*\\*(?<bold>.+?)\\*\\*',
-  '\\*(?<italic>[^*\\s][^*]*)\\*',
-].join('|'), 'g');
+// Tours can come from any repo. setHTML() always removes scripts, and this also removes
+// elements that could restyle the panel or ask for information.
+const sanitizer = {
+  removeElements: ['base', 'button', 'form', 'input', 'link', 'meta', 'select', 'style', 'textarea'],
+};
 
-const LIST_ITEM = /^\s*(?:[-*]|(\d+)\.)\s+(.*)/;
+/** Shows a step's description in `element`. */
+export function showDescription(element, description, { imageBase, linkBase, stepCount }) {
+  // CodeTour's own additions to Markdown: ">> command" is a shell command, and [#2] links to step 2.
+  const commands = description.replace(/^>> *(.+)/gm, '`$1`');
+  const stepLinks = Array.from({ length: stepCount }, (_, i) => `[#${i + 1}]: #${i + 1}`).join('\n');
 
-/** Image paths are relative to `baseUrl`. */
-export function renderMarkdown(markdown, baseUrl) {
-  const fragment = document.createDocumentFragment();
-  // The odd parts are the contents of ``` code blocks.
-  markdown.split(/^```.*\n([\s\S]*?)^```\s*$/m).forEach((part, i) => {
-    if (i % 2) {
-      fragment.append(element('pre', element('code', part)));
-      return;
-    }
-    for (const block of part.split(/\n\s*\n/)) {
-      if (block.trim()) fragment.append(...renderBlock(block.trim(), baseUrl));
-    }
+  const html = marked.parse(`${commands}\n\n${stepLinks}`, {
+    walkTokens(token) {
+      if (token.type === 'image') token.href = URL.parse(token.href, imageBase)?.href ?? '';
+      if (token.type !== 'link' || token.href.startsWith('#')) return;
+      // Links to VS Code commands can't work here, so only their text is shown.
+      if (token.href.startsWith('command:')) token.type = 'text';
+      else token.href = URL.parse(token.href, linkBase)?.href ?? '';
+    },
   });
-  return fragment;
+  element.setHTML(html, { sanitizer });
+
+  for (const image of element.querySelectorAll('img')) addCaption(image);
 }
 
-function renderBlock(block, baseUrl) {
-  const elements = [];
-  for (const line of block.split('\n')) {
-    const item = line.match(LIST_ITEM);
-    const tag = item ? (item[1] ? 'ol' : 'ul') : 'p';
-    const last = elements.at(-1);
-    if (item) {
-      const list = last?.localName === tag ? last : element(tag);
-      if (list !== last) elements.push(list);
-      list.append(element('li', ...renderInline(item[2], baseUrl)));
-    } else if (last) {
-      // A line that doesn't start a new item continues the paragraph or item before it.
-      (last.localName === 'p' ? last : last.lastChild).append(' ', ...renderInline(line.trim(), baseUrl));
-    } else {
-      elements.push(element('p', ...renderInline(line, baseUrl)));
-    }
-  }
-  return elements;
-}
-
-function renderInline(text, baseUrl) {
-  const nodes = [];
-  let end = 0;
-  for (const match of text.matchAll(INLINE)) {
-    nodes.push(text.slice(end, match.index));
-    end = match.index + match[0].length;
-    const { code, caption, image, text: linkText, link, bold, italic } = match.groups;
-    if (code) nodes.push(element('code', code));
-    if (image) nodes.push(renderImage(new URL(image, baseUrl).href, caption));
-    if (link) nodes.push(newTabLink(link, ...renderInline(linkText, baseUrl)));
-    if (bold) nodes.push(element('strong', ...renderInline(bold, baseUrl)));
-    if (italic) nodes.push(element('em', ...renderInline(italic, baseUrl)));
-  }
-  nodes.push(text.slice(end));
-  return nodes;
-}
-
-/** Clicking the image opens it at full size. */
-function renderImage(url, caption) {
-  const image = element('img');
-  image.src = url;
-  image.alt = caption;
-  return element('span', newTabLink(url, image), element('small', caption));
-}
-
-function newTabLink(url, ...children) {
-  const link = element('a', ...children);
-  link.href = url;
-  link.target = '_blank';
-  return link;
-}
-
-function element(tag, ...children) {
-  const node = document.createElement(tag);
-  node.append(...children);
-  return node;
+/** Shows the image's description below it, and opens the image at full size when it's clicked. */
+function addCaption(image) {
+  const link = document.createElement('a');
+  const caption = document.createElement('small');
+  link.href = image.src;
+  caption.textContent = image.alt;
+  image.replaceWith(link, caption);
+  link.append(image);
 }

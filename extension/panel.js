@@ -1,11 +1,11 @@
 import { locationLabel, locationUrl } from './location.js';
-import { renderMarkdown } from './markdown.js';
+import { showDescription } from './markdown.js';
+import { findCommit, findTours } from './tours.js';
 
 const $ = (selector) => document.querySelector(selector);
 const params = new URLSearchParams(location.search);
 const tabId = Number(params.get('tab'));
 const repo = params.get('repo');
-const tourUrl = new URL(`tours/${repo.toLowerCase()}/main.tour`, location.href).href;
 
 let tour;
 let current;
@@ -26,13 +26,17 @@ function linkTo(link, place, label) {
 
 function showStep(index) {
   current = index;
-  localStorage.setItem(repo, index);
+  localStorage.setItem(tour.url, index);
   const step = tour.steps[index];
 
   $('#steps').value = index;
   $('#step-title').textContent = step.title;
   linkTo($('#location'), step, locationLabel(step));
-  $('#description').replaceChildren(renderMarkdown(step.description, tourUrl));
+  showDescription($('#description'), step.description, {
+    imageBase: tour.imageBase,
+    linkBase: `https://github.com/${repo}/blob/${tour.ref}/`,
+    stepCount: tour.steps.length,
+  });
 
   const related = step.related ?? [];
   $('#related').hidden = related.length === 0;
@@ -53,6 +57,7 @@ function showStep(index) {
 
 /** Lists every step, grouped by chapter. A step with a `chapter` starts a new group. */
 function listSteps() {
+  $('#steps').replaceChildren();
   let group = $('#steps');
   tour.steps.forEach((step, i) => {
     if (step.chapter) {
@@ -64,33 +69,55 @@ function listSteps() {
   });
 }
 
+/** Opens a tour where the reader left off, unless it has become shorter since then. */
+async function openTour(newTour) {
+  newTour.ref = await findCommit(repo, newTour);
+  tour = newTour;
+  localStorage.setItem(repo, tour.url);
+  $('#tour-title').textContent = tour.title;
+  listSteps();
+  const saved = Number(localStorage.getItem(tour.url));
+  showStep(saved < tour.steps.length ? saved : 0);
+}
+
 async function start() {
   if (!repo) {
     $('#message').textContent = 'Open a GitHub repository, then click the Program Tour icon again.';
     return;
   }
-  const response = await fetch(tourUrl).catch(() => null);
-  if (!response?.ok) {
+
+  $('#message').textContent = 'Looking for tours…';
+  let tours;
+  try {
+    tours = await findTours(repo);
+  } catch (error) {
+    $('#message').textContent = `Couldn't load the tours of ${repo}. ${error.message}`;
+    return;
+  }
+  if (tours.length === 0) {
     $('#message').textContent = `There's no tour of ${repo} yet.`;
     return;
   }
-  try {
-    tour = await response.json();
-  } catch (error) {
-    $('#message').textContent = `The tour of ${repo} isn't valid JSON: ${error.message}`;
-    return;
-  }
 
-  $('#tour-title').textContent = tour.title;
-  listSteps();
+  $('#tours').append(...tours.map(({ title }, i) => new Option(title, i)));
+  $('#tours').hidden = tours.length === 1;
+  $('#tour-title').hidden = tours.length > 1;
+  $('#tours').onchange = (event) => openTour(tours[event.target.value]);
   $('#steps').onchange = (event) => showStep(Number(event.target.value));
   $('#back').onclick = () => showStep(current - 1);
   $('#next').onclick = () => showStep(current + 1);
-  $('#tour').hidden = false;
+  $('#description').onclick = (event) => {
+    const stepLink = event.target.closest('a[href^="#"]');
+    if (!stepLink) return;
+    event.preventDefault();
+    showStep(Number(stepLink.hash.slice(1)) - 1);
+  };
 
-  // Pick up where the reader left off, unless the tour has become shorter since then.
-  const saved = Number(localStorage.getItem(repo));
-  showStep(saved < tour.steps.length ? saved : 0);
+  const saved = tours.findIndex(({ url }) => url === localStorage.getItem(repo));
+  $('#tours').value = Math.max(saved, 0);
+  await openTour(tours[$('#tours').value]);
+  $('#message').textContent = '';
+  $('#tour').hidden = false;
 }
 
 start();

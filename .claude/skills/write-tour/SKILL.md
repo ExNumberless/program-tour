@@ -51,4 +51,4 @@ Tours use the [CodeTour](https://github.com/microsoft/codetour) format, with `ch
 - Use `file` with `line` for one line. To highlight several lines, add `selection` and set `line` to the last one.
 - Use `directory` instead of `file` to show a folder. Leave both out to show the top of the repo.
 - `related` links to other code that helps explain the step, such as the code that calls it. Its locations work the same way.
-- Descriptions can use paragraphs, lists, code blocks, bold, italics, links and images. Headings and tables aren't supported.
+- Descriptions can use any Markdown, but the panel is narrow, so avoid wide tables and long lines of code.

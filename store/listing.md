@@ -23,13 +23,13 @@ Upload it in the [developer dashboard](https://chrome.google.com/webstore/devcon
 >
 > Program Tour walks you through a project in a sensible order: what it does, how it starts, and how its main features work. Explanations and screenshots appear in the side panel while GitHub shows the code for each step.
 >
-> This is an early version that includes one tour, of a small farming game: github.com/ExNumberless/untitled-farming-game
+> It plays tours from the .tours folder of any public repository, including tours made with CodeTour for VS Code. It also comes with a tour of a small farming game, so you can try it out: github.com/ExNumberless/untitled-farming-game
 
 ## Privacy practices
 
 - **Single purpose:** Shows guided tours of GitHub repositories.
 - **Why it needs `activeTab`:** To find out which GitHub repository is open when the user clicks the icon.
 - **Why it needs `sidePanel`:** To show the tour next to the code.
-- **Remote code:** No.
-- **Data usage:** Select "Web history". The extension remembers which repositories the user has toured. It only stores this in the browser, but Google asks developers to disclose that too.
+- **Remote code:** No. Tours are downloaded from GitHub, but they're text and images, not code.
+- **Data usage:** Select "Web history". The extension asks GitHub for the tours of the repository the user is viewing, and remembers in the browser which tours they opened.
 - **Privacy policy URL:** https://github.com/ExNumberless/program-tour/blob/main/PRIVACY.md
