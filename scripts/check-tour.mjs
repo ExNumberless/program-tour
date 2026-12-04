@@ -8,6 +8,10 @@ import { lineRange, locationLabel } from '../extension/location.js';
 
 const [tourPath, clone] = process.argv.slice(2);
 const tour = JSON.parse(readFileSync(tourPath, 'utf8'));
+
+// A tour in the repo's own .tours folder doesn't name a commit, and its image paths start at the top of the repo.
+const ref = tour.ref ?? 'HEAD';
+const imageFolder = tour.ref ? dirname(tourPath) : clone;
 let problems = 0;
 
 function problem(text) {
@@ -18,7 +22,7 @@ function problem(text) {
 /** Returns a file's text, or a folder's listing, as it was in the tour's commit. */
 function readFromCommit(path) {
   try {
-    return execFileSync('git', ['-C', clone, 'show', `${tour.ref}:${path}`], { encoding: 'utf8', stdio: 'pipe' });
+    return execFileSync('git', ['-C', clone, 'show', `${ref}:${path}`], { encoding: 'utf8', stdio: 'pipe' });
   } catch {
     return null;
   }
@@ -30,7 +34,7 @@ function checkLocation(location) {
   if (!path) return;
   const text = readFromCommit(path);
   if (text === null) {
-    problem(`${path} isn't in commit ${tour.ref}`);
+    problem(`${path} isn't in commit ${ref}`);
     return;
   }
   const range = lineRange(location);
@@ -44,7 +48,7 @@ function checkLocation(location) {
   for (const number of new Set([start, end])) console.log(`    ${number}: ${lines[number - 1]}`);
 }
 
-if (!/^[0-9a-f]{40}$/.test(tour.ref)) problem('"ref" must be a full commit hash');
+if (tour.ref && !/^[0-9a-f]{40}$/.test(tour.ref)) problem('"ref" must be a full commit hash');
 if (!tour.title) problem('the tour needs a title');
 
 tour.steps.forEach((step, i) => {
@@ -57,7 +61,7 @@ tour.steps.forEach((step, i) => {
     checkLocation(place);
   }
   for (const [, image] of (step.description ?? '').matchAll(/!\[[^\]]*\]\(([^)\s]+)\)/g)) {
-    if (!existsSync(resolve(dirname(tourPath), image))) problem(`${image} isn't a file in the tour's folder`);
+    if (!existsSync(resolve(imageFolder, image))) problem(`${image} is missing`);
   }
 });
 
