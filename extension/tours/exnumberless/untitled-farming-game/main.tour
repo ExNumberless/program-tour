@@ -1,0 +1,290 @@
+{
+  "title": "How Untitled Farming Game works",
+  "ref": "f7d4cfb9e49781d09476e4d0e96f6f71be7e2a6d",
+  "steps": [
+    {
+      "chapter": "Overview",
+      "title": "A farm on a grid",
+      "description": "This is a small 3D farming game made with Godot. The player tills tiles with a hoe, plants seeds, and sleeps to make the crops grow.\n\n![The farm on day 5, with wheat at every stage of growth](images/farm.png)\n\nThis tour covers how the project is organized, how the game starts, and what happens when you use the hoe and sleep."
+    },
+    {
+      "title": "Rules on one side, 3D on the other",
+      "directory": "core",
+      "description": "`core/` holds the rules of the game as plain data, and never refers to the 3D scene. `world/`, `player/` and `ui/` show that data and respond to the player.\n\nKeep this split in mind, because most of the code you'll see is one side talking to the other."
+    },
+    {
+      "chapter": "Startup",
+      "title": "The first scene",
+      "file": "project.godot",
+      "line": 14,
+      "description": "Godot reads this file first, and opens the scene named here. A *scene* is a tree of objects, called nodes, saved in a `.tscn` file."
+    },
+    {
+      "title": "What's in the world",
+      "file": "world/world.tscn",
+      "line": 49,
+      "selection": {
+        "start": {
+          "line": 25,
+          "character": 1
+        },
+        "end": {
+          "line": 49,
+          "character": 1
+        }
+      },
+      "description": "These are the nodes in the main scene: the player, the crosshair, the on-screen controls, and `FarmView`, which draws the plots. The `World` node at the top has a script, `world.gd`, which runs when the scene is ready."
+    },
+    {
+      "title": "Connecting everything",
+      "file": "world/world.gd",
+      "line": 20,
+      "selection": {
+        "start": {
+          "line": 8,
+          "character": 1
+        },
+        "end": {
+          "line": 20,
+          "character": 1
+        }
+      },
+      "description": "This function creates the game's data, then passes it to the nodes that need it. The grid, calendar and inventory all come from `core/`.\n\nLine 14 uses a Godot *signal*, which is how one object announces that something happened. Here, each new day tells the grid to grow."
+    },
+    {
+      "title": "Crops come from data files",
+      "file": "core/content_loader.gd",
+      "line": 23,
+      "selection": {
+        "start": {
+          "line": 10,
+          "character": 1
+        },
+        "end": {
+          "line": 23,
+          "character": 1
+        }
+      },
+      "description": "`world.gd` starts by loading every JSON file in `content/crops`. Adding a file there adds a crop to the game, with no code to change.\n\nOnly this script knows about JSON. The rest of the game gets `CropData` objects.",
+      "related": [
+        {
+          "title": "The wheat file",
+          "file": "content/crops/wheat.json",
+          "line": 6,
+          "selection": {
+            "start": {
+              "line": 1,
+              "character": 1
+            },
+            "end": {
+              "line": 6,
+              "character": 1
+            }
+          }
+        },
+        {
+          "title": "What a crop contains",
+          "file": "core/crop_data.gd",
+          "line": 10,
+          "selection": {
+            "start": {
+              "line": 5,
+              "character": 1
+            },
+            "end": {
+              "line": 10,
+              "character": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "chapter": "Using the hoe",
+      "title": "From the mouse to a tile",
+      "file": "player/crosshair.gd",
+      "line": 48,
+      "selection": {
+        "start": {
+          "line": 35,
+          "character": 1
+        },
+        "end": {
+          "line": 48,
+          "character": 1
+        }
+      },
+      "description": "The see-through square in the first screenshot is the crosshair. To place it, this function finds where a line from the camera through the mouse meets the ground, then converts that point to a grid coordinate.\n\nThe crosshair turns red when the selected item can't be used there.",
+      "related": [
+        {
+          "title": "Converting between 3D points and tiles",
+          "file": "world/farm_view.gd",
+          "line": 19,
+          "selection": {
+            "start": {
+              "line": 13,
+              "character": 1
+            },
+            "end": {
+              "line": 19,
+              "character": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "title": "A click becomes a rule",
+      "file": "player/crosshair.gd",
+      "line": 62,
+      "selection": {
+        "start": {
+          "line": 57,
+          "character": 1
+        },
+        "end": {
+          "line": 62,
+          "character": 1
+        }
+      },
+      "description": "Clicking runs this function. It doesn't change the 3D scene. It only asks the grid to till the tile, or to plant the selected crop.",
+      "related": [
+        {
+          "title": "Where the click is detected",
+          "file": "player/crosshair.gd",
+          "line": 32,
+          "selection": {
+            "start": {
+              "line": 26,
+              "character": 1
+            },
+            "end": {
+              "line": 32,
+              "character": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "title": "The grid decides",
+      "file": "core/farm_grid.gd",
+      "line": 41,
+      "selection": {
+        "start": {
+          "line": 34,
+          "character": 1
+        },
+        "end": {
+          "line": 41,
+          "character": 1
+        }
+      },
+      "description": "The grid checks that the tile is inside the farm and hasn't been tilled. If so, it records the new plot and emits `cell_changed`. It doesn't know what is listening."
+    },
+    {
+      "title": "The plot appears",
+      "file": "world/farm_view.gd",
+      "line": 37,
+      "selection": {
+        "start": {
+          "line": 28,
+          "character": 1
+        },
+        "end": {
+          "line": 37,
+          "character": 1
+        }
+      },
+      "description": "`FarmView` is listening. It adds a 3D plot the first time a tile changes, and then shows whatever is planted there.\n\nPlanting a seed works the same way, so this one function handles both.",
+      "related": [
+        {
+          "title": "Where it starts listening",
+          "file": "world/farm_view.gd",
+          "line": 25,
+          "selection": {
+            "start": {
+              "line": 22,
+              "character": 1
+            },
+            "end": {
+              "line": 25,
+              "character": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "chapter": "Growing crops",
+      "title": "Sleeping starts a new day",
+      "file": "core/calendar.gd",
+      "line": 12,
+      "selection": {
+        "start": {
+          "line": 10,
+          "character": 1
+        },
+        "end": {
+          "line": 12,
+          "character": 1
+        }
+      },
+      "description": "Time only passes when the player sleeps. The Sleep button and the Z key both call `sleep()`, which announces the new day.",
+      "related": [
+        {
+          "title": "The Sleep button",
+          "file": "ui/day_panel.gd",
+          "line": 11,
+          "selection": {
+            "start": {
+              "line": 7,
+              "character": 1
+            },
+            "end": {
+              "line": 11,
+              "character": 1
+            }
+          }
+        },
+        {
+          "title": "The grid grows each new day",
+          "file": "world/world.gd",
+          "line": 14
+        }
+      ]
+    },
+    {
+      "title": "Crops get older",
+      "file": "core/farm_grid.gd",
+      "line": 59,
+      "selection": {
+        "start": {
+          "line": 55,
+          "character": 1
+        },
+        "end": {
+          "line": 59,
+          "character": 1
+        }
+      },
+      "description": "The grid adds a day to every crop, then emits `cell_changed` for each one. That's the signal `FarmView` was already listening to, so the crops are redrawn."
+    },
+    {
+      "title": "Crops get taller",
+      "file": "world/farm_view.gd",
+      "line": 54,
+      "selection": {
+        "start": {
+          "line": 40,
+          "character": 1
+        },
+        "end": {
+          "line": 54,
+          "character": 1
+        }
+      },
+      "description": "`FarmView` compares the crop's age with the days it needs. It shows a seed at first, then green stalks that get taller, then the ripe crop in its own color.\n\n![Wheat growing from seed to ripe over four nights](images/growth.gif)\n\nYou've now seen the pattern behind the whole game: the player does something, the data in `core/` changes, and a signal updates the screen."
+    }
+  ]
+}

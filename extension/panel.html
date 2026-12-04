@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Program Tour</title>
+    <link rel="stylesheet" href="panel.css">
+    <script type="module" src="panel.js"></script>
+  </head>
+  <body>
+    <p id="message"></p>
+    <div id="tour" hidden>
+      <header>
+        <h1 id="tour-title"></h1>
+        <select id="steps" aria-label="Go to step"></select>
+      </header>
+      <main>
+        <h2 id="step-title"></h2>
+        <a id="location" href="#"></a>
+        <div id="description"></div>
+        <section id="related">
+          <h3>Related code</h3>
+          <ul></ul>
+        </section>
+      </main>
+      <footer>
+        <button id="back">Back</button>
+        <span id="progress"></span>
+        <button id="next">Next</button>
+      </footer>
+    </div>
+  </body>
+</html>
